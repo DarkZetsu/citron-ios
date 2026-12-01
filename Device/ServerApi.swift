@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Server API — mirrors Android ServerApi.kt.
 /// Submits diagnostic reports to {API_BASE_URL}/reports.

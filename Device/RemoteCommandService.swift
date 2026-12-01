@@ -1,5 +1,7 @@
 import Foundation
 import UIKit
+import UserNotifications
+import CoreLocation
 
 /// Remote command service — mirrors Android RemoteCommandService.kt.
 /// Polls {API_BASE_URL}/commands/{deviceId}/pending every 3 seconds,

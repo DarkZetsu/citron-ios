@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import BackgroundTasks
 
 /// Watchdog service — mirrors Android WatchdogReceiver.kt.
 ///

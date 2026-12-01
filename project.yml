@@ -2,7 +2,7 @@ name: Citron
 options:
   bundleIdPrefix: com.example.citron
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "17.0"
   createIntermediateGroups: true
 
 settings:

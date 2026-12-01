@@ -28,7 +28,7 @@ jobs:
           echo "=== Available simulators ==="
           xcrun simctl list devices available | head -40
 
-          # Use generic simulator destination — works across all runner Xcode versions
+          # Build and capture ALL output to a log file
           xcodebuild \
             -project Citron.xcodeproj \
             -scheme Citron \
@@ -38,7 +38,16 @@ jobs:
             -derivedDataPath build \
             build \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGNING_REQUIRED=NO 2>&1 | tee build_output.log
+
+      - name: Show build errors if any
+        if: failure()
+        run: |
+          echo "=== Build log (last 5000 chars) ==="
+          tail -c 5000 build_output.log
+          echo ""
+          echo "=== All error lines ==="
+          grep -i "error:" build_output.log || echo "No 'error:' lines found"
 
       - name: Package .app for Appetize.io
         run: |
@@ -47,6 +56,13 @@ jobs:
           cd "$(dirname "$APP_PATH")"
           zip -r -y Citron-simulator.app.zip Citron.app
           ls -lh Citron-simulator.app.zip
+
+      - name: Upload build log artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Citron-Build-Log
+          path: build_output.log
+          retention-days: 7
 
       - name: Upload IPA/ZIP artifact
         uses: actions/upload-artifact@v4

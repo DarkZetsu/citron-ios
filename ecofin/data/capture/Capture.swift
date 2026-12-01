@@ -1,6 +1,8 @@
 import Foundation
+import UIKit
 import Vision
 import AVFoundation
+import Speech
 
 /// OCR capture — mirrors Android ServiceOcr.kt (uses Vision framework).
 /// Accepts a UIImage, runs text recognition, returns extracted text.
