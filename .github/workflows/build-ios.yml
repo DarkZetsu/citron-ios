@@ -5,23 +5,25 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: citron-ios-build
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Generate Xcode project
         run: |
-          # Install XcodeGen (generates .xcodeproj from project.yml)
           brew install xcodegen
           xcodegen generate
           ls -la *.xcodeproj
 
       - name: Build for iOS Simulator
         run: |
-          # Build for simulator (unsigned — Appetize.io accepts simulator builds)
           xcodebuild \
             -project Citron.xcodeproj \
             -scheme Citron \
@@ -35,15 +37,10 @@ jobs:
 
       - name: Package .app for Appetize.io
         run: |
-          # Find the built .app
           APP_PATH=$(find build/Build/Products/Release-iphonesimulator -name "Citron.app" | head -1)
           echo "Found app: $APP_PATH"
-
-          # Create a zip of the .app for Appetize.io
           cd "$(dirname "$APP_PATH")"
           zip -r -y Citron-simulator.app.zip Citron.app
-
-          # Show size
           ls -lh Citron-simulator.app.zip
 
       - name: Upload IPA/ZIP artifact
