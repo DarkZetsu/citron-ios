@@ -24,12 +24,17 @@ jobs:
 
       - name: Build for iOS Simulator
         run: |
+          # List available simulators
+          echo "=== Available simulators ==="
+          xcrun simctl list devices available | head -40
+
+          # Use generic simulator destination — works across all runner Xcode versions
           xcodebuild \
             -project Citron.xcodeproj \
             -scheme Citron \
             -configuration Release \
             -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             build \
             CODE_SIGNING_ALLOWED=NO \
