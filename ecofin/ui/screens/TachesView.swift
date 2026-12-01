@@ -8,65 +8,63 @@ struct TachesView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if isLoading {
-                    ProgressView("Chargement des tâches…")
-                } else if taches.isEmpty {
-                    ContentUnavailableView(title: "Aucune tâche", description: "Aucune tâche assignée.")
-                } else {
-                    List {
-                        ForEach(taches, id: \.id) { tache in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text(tache.titre)
-                                        .font(.headline)
-                                    Spacer()
-                                    badge(tache.statut)
-                                }
-                                if let desc = tache.description, !desc.isEmpty {
-                                    Text(desc)
-                                        .font(.subheadline)
+            if isLoading {
+                ProgressView("Chargement des tâches…")
+            } else if taches.isEmpty {
+                ContentUnavailableView(title: "Aucune tâche", description: "Aucune tâche assignée.")
+            } else {
+                List {
+                    ForEach(taches, id: \.id) { tache in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(tache.titre)
+                                    .font(.headline)
+                                Spacer()
+                                badge(tache.statut)
+                            }
+                            if let desc = tache.description, !desc.isEmpty {
+                                Text(desc)
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                            }
+                            HStack {
+                                Image(systemName: "person.crop.circle")
+                                Text(tache.assigne_nom ?? tache.assigne_a)
+                                Spacer()
+                                if let pole = tache.pole_nom, !pole.isEmpty {
+                                    Text(pole)
+                                        .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
-                                HStack {
-                                    Image(systemName: "person.crop.circle")
-                                    Text(tache.assigne_nom ?? tache.assigne_a)
-                                    Spacer()
-                                    if let pole = tache.pole_nom, !pole.isEmpty {
-                                        Text(pole)
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
-                                    }
-                                }
-                                if let echeance = tache.date_echeance, !echeance.isEmpty {
-                                    HStack {
-                                        Image(systemName: "calendar.day.timezone.left")
-                                        Text(echeance)
-                                        Spacer()
-                                    }
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                }
-
-                                // Status toggle
-                                Picker("Statut", selection: .init(
-                                    get: { tache.statut },
-                                    set: { newStatut in
-                                        Task {
-                                            await Repository.shared.majTache(tache.id, statut: newStatut)
-                                            // Refresh list
-                                            taches = (await Repository.shared.taches(assigneA: vm.currentUser?.id)).value ?? []
-                                        }
-                                    }
-                                )) {
-                                    Text("À faire").tag("A_FAIRE")
-                                    Text("En cours").tag("EN_COURS")
-                                    Text("Terminé").tag("TERMINE")
-                                }
-                                .pickerStyle(.segmented)
                             }
-                            .padding(.vertical, 4)
+                            if let echeance = tache.date_echeance, !echeance.isEmpty {
+                                HStack {
+                                    Image(systemName: "calendar.day.timezone.left")
+                                    Text(echeance)
+                                    Spacer()
+                                }
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                            }
+
+                            // Status toggle
+                            Picker("Statut", selection: .init(
+                                get: { tache.statut },
+                                set: { newStatut in
+                                    Task {
+                                        await Repository.shared.majTache(tache.id, statut: newStatut)
+                                        // Refresh list
+                                        taches = (await Repository.shared.taches(assigneA: vm.currentUser?.id)).value ?? []
+                                    }
+                                }
+                            )) {
+                                Text("À faire").tag("A_FAIRE")
+                                Text("En cours").tag("EN_COURS")
+                                Text("Terminé").tag("TERMINE")
+                            }
+                            .pickerStyle(.segmented)
                         }
+                        .padding(.vertical, 4)
                     }
                 }
             }

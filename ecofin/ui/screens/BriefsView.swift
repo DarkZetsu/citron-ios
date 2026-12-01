@@ -11,17 +11,15 @@ struct BriefsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if isLoading {
-                    ProgressView("Chargement des fiches…")
-                } else if fiches.isEmpty {
-                    ContentUnavailableView(title: "Aucune fiche", description: "Aucune fiche de synthèse pour ce pôle.")
-                } else {
-                    List {
-                        ForEach(filtered) { fiche in
-                            NavigationLink(destination: FicheView(fiche: fiche)) {
-                                FicheRow(fiche: fiche)
-                            }
+            if isLoading {
+                ProgressView("Chargement des fiches…")
+            } else if fiches.isEmpty {
+                ContentUnavailableView(title: "Aucune fiche", description: "Aucune fiche de synthèse pour ce pôle.")
+            } else {
+                List {
+                    ForEach(filtered) { fiche in
+                        NavigationLink(destination: FicheView(fiche: fiche)) {
+                            FicheRow(fiche: fiche)
                         }
                     }
                 }
@@ -55,8 +53,8 @@ struct BriefsView: View {
 
     private func load() async {
         isLoading = true
-        let result = await Repository.shared.fiches(poleId: poleId, q: searchText.isEmpty ? nil : searchText,
-                                                     statut: selectedStatut)
+        let result = await Repository.shared.fiches(poleId: poleId, statut: selectedStatut,
+                                                     q: searchText.isEmpty ? nil : searchText)
         switch result {
         case .Succes(let f):
             fiches = f

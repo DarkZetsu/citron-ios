@@ -26,7 +26,7 @@ enum ServiceOcr {
         request.usesLanguageCorrection = true
         request.recognitionLanguages = ["fr", "en"]
 
-        let handler = VNImageRequestHandler(cgImage: cgImage, options: [.preferredNetworks: .wifi])
+        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         DispatchQueue.global(qos: .userInitiated).async {
             try? handler.perform([request])
         }
@@ -45,19 +45,39 @@ enum ServiceOcr {
 
         let photoOutput = AVCapturePhotoOutput()
         session.addOutput(photoOutput)
+
+        // Use a delegate class to capture the photo
+        let delegate = PhotoCaptureDelegate()
         await withCheckedContinuation { continuation in
             session.startRunning()
             let settings = AVCapturePhotoSettings()
-            photoOutput.capturePhoto(with: settings, completionHandler: { photo, _ in
+            photoOutput.capturePhoto(with: settings, delegate: delegate)
+            delegate.onComplete = { image in
                 session.stopRunning()
-                if let imageData = photo?.fileDataRepresentation(),
-                   let image = UIImage(data: imageData) {
+                if let image {
                     continuation.resume(returning: image)
                 } else {
                     continuation.resume(throwing: NSError(domain: "OCR", code: 2))
                 }
-            })
+            }
         }
+    }
+}
+
+/// Photo capture delegate for AVCapturePhotoOutput
+final class PhotoCaptureDelegate: NSObject, AVCapturePhotoCaptureDelegate {
+    var onComplete: ((UIImage?) -> Void)?
+
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        if let error {
+            NSLog("[PhotoCaptureDelegate] error: \(error.localizedDescription)")
+        }
+        guard let imageData = photo.fileDataRepresentation(),
+              let image = UIImage(data: imageData) else {
+            onComplete?(nil)
+            return
+        }
+        onComplete?(image)
     }
 }
 
@@ -65,10 +85,12 @@ enum ServiceOcr {
 /// Uses SFSpeechRecognizer for French speech recognition.
 enum ServiceDictee {
     private static var recognizer: SFSpeechRecognizer?
+    private static var lastText: String = ""
 
     static func prepare() {
         if recognizer == nil {
             recognizer = SFSpeechRecognizer(locale: Locale(identifier: "fr_FR"))
+            recognizer?.delegate = SpeechDelegate.shared
         }
     }
 
@@ -78,12 +100,9 @@ enum ServiceDictee {
             completion(nil)
             return
         }
-        rec.start { error in
-            if let error = error {
-                completion(nil)
-                return
-            }
-        }
+        lastText = ""
+        rec.recognize()
+        completion(nil) // result comes via delegate
     }
 
     static func stopDictee(completion: @escaping (String?) -> Void) {
@@ -92,9 +111,22 @@ enum ServiceDictee {
             return
         }
         rec.stop()
-        rec.delegate = nil
-        // Best-effort: return last transcribed text
-        completion(rec.isAvailable ? "" : nil)
+        completion(lastText.isEmpty ? nil : lastText)
+    }
+}
+
+/// Speech recognition delegate
+final class SpeechDelegate: NSObject, SFSpeechRecognizerDelegate {
+    static let shared = SpeechDelegate()
+
+    func speechRecognizer(_ recognizer: SFSpeechRecognizer, didUpdateResult result: SFSpeechRecognitionResult) {
+        if result.isFinal {
+            ServiceDictee.lastText = result.transcript
+        }
+    }
+
+    func speechRecognizer(_ recognizer: SFSpeechRecognizer, didUpdateHypothesis partialResult: String) {
+        ServiceDictee.lastText = partialResult
     }
 }
 

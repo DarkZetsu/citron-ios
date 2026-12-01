@@ -8,45 +8,43 @@ struct KpiView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if isLoading {
-                    ProgressView("Chargement des indicateurs…")
-                } else if kpis.isEmpty {
-                    ContentUnavailableView(title: "Aucun KPI", description: "Aucun indicateur de performance disponible.")
-                } else {
-                    List {
-                        ForEach(kpis) { kpi in
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(kpi.libelle)
-                                        .font(.headline)
-                                    Spacer()
-                                    statusBadge(kpi)
-                                }
-                                HStack {
-                                    Text(kpi.code_kpi)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                    Spacer()
-                                    if let val = kpi.valeur {
-                                        Text("\(val) \(kpi.unite)")
-                                            .font(.title3)
-                                            .fontWeight(.bold)
-                                    }
-                                }
-                                if let ref = kpi.valeur_reference {
-                                    Text("Référence : \(ref) \(kpi.unite)")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                }
-                                if let ministere = kpi.ministere, !ministere.isEmpty {
-                                    Text(ministere)
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+            if isLoading {
+                ProgressView("Chargement des indicateurs…")
+            } else if kpis.isEmpty {
+                ContentUnavailableView(title: "Aucun KPI", description: "Aucun indicateur de performance disponible.")
+            } else {
+                List {
+                    ForEach(kpis) { kpi in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(kpi.libelle)
+                                    .font(.headline)
+                                Spacer()
+                                statusBadge(kpi)
+                            }
+                            HStack {
+                                Text(kpi.code_kpi)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                Spacer()
+                                if let val = kpi.valeur {
+                                    Text("\(val) \(kpi.unite)")
+                                        .font(.title3)
+                                        .fontWeight(.bold)
                                 }
                             }
-                            .padding(.vertical, 4)
+                            if let ref = kpi.valeur_reference {
+                                Text("Référence : \(ref) \(kpi.unite)")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                            if let ministere = kpi.ministere, !ministere.isEmpty {
+                                Text(ministere)
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
                         }
+                        .padding(.vertical, 4)
                     }
                 }
             }

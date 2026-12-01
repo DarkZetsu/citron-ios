@@ -3,6 +3,8 @@ import Foundation
 /// Local storage — mirrors Android StockageLocal.kt (DataStore/SharedPreferences).
 /// Wraps UserDefaults with typed helpers for the keys the app uses.
 final class StockageLocal {
+    static let shared = StockageLocal()
+
     private let defaults = UserDefaults.standard
 
     func idAppareil() -> String {

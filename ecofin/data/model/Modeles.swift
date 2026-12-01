@@ -62,7 +62,7 @@ struct Connexion: Codable {
 
 // ── Pôles (sous-commissions) ─────────────────────────────────────────────
 
-struct Pole: Codable {
+struct Pole: Codable, Identifiable {
     let id: String
     let code: String
     let nom: String
@@ -135,7 +135,7 @@ enum Gravite: String {
     case HAUTE = "HAUTE"
 }
 
-struct Fiche: Codable {
+struct Fiche: Codable, Identifiable {
     let id: String
     let client_uid: String?
     let pole_id: String
@@ -170,7 +170,7 @@ struct Fiche: Codable {
     var estUrgente: Bool { gravite == "HAUTE" }
 }
 
-struct Commentaire: Codable {
+struct Commentaire: Codable, Identifiable {
     let id: String
     let brief_id: String
     let auteur_id: String
@@ -182,7 +182,7 @@ struct Commentaire: Codable {
 
 // ── KPI ───────────────────────────────────────────────────────────────────
 
-struct Kpi: Codable {
+struct Kpi: Codable, Identifiable {
     let id: String
     let pole_id: String?
     let code_kpi: String
