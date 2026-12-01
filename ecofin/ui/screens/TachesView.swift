@@ -11,7 +11,7 @@ struct TachesView: View {
             if isLoading {
                 ProgressView("Chargement des tâches…")
             } else if taches.isEmpty {
-                ContentUnavailableView(title: "Aucune tâche", description: "Aucune tâche assignée.")
+                ContentUnavailableView(Text("Aucune tâche"), description: Text("Aucune tâche assignée."))
             } else {
                 List {
                     ForEach(taches, id: \.id) { tache in

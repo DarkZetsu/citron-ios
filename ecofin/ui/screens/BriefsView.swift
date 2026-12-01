@@ -14,7 +14,7 @@ struct BriefsView: View {
             if isLoading {
                 ProgressView("Chargement des fiches…")
             } else if fiches.isEmpty {
-                ContentUnavailableView(title: "Aucune fiche", description: "Aucune fiche de synthèse pour ce pôle.")
+                ContentUnavailableView(Text("Aucune fiche"), description: Text("Aucune fiche de synthèse pour ce pôle."))
             } else {
                 List {
                     ForEach(filtered) { fiche in

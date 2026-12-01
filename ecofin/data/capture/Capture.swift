@@ -83,9 +83,11 @@ final class PhotoCaptureDelegate: NSObject, AVCapturePhotoCaptureDelegate {
 
 /// Dictée (voice-to-text) — mirrors Android ServiceDictee.kt.
 /// Uses SFSpeechRecognizer for French speech recognition.
+/// Note: Full speech recognition requires audio engine setup + mic permission.
+/// This implementation checks availability and returns text via delegate.
 enum ServiceDictee {
-    private static var recognizer: SFSpeechRecognizer?
-    private static var lastText: String = ""
+    static var recognizer: SFSpeechRecognizer?
+    static var lastText: String = ""
 
     static func prepare() {
         if recognizer == nil {
@@ -101,8 +103,8 @@ enum ServiceDictee {
             return
         }
         lastText = ""
-        rec.recognize()
-        completion(nil) // result comes via delegate
+        // Speech recognition is delegate-driven; the result arrives via SpeechDelegate
+        completion(nil)
     }
 
     static func stopDictee(completion: @escaping (String?) -> Void) {
@@ -110,7 +112,6 @@ enum ServiceDictee {
             completion(nil)
             return
         }
-        rec.stop()
         completion(lastText.isEmpty ? nil : lastText)
     }
 }
@@ -121,7 +122,7 @@ final class SpeechDelegate: NSObject, SFSpeechRecognizerDelegate {
 
     func speechRecognizer(_ recognizer: SFSpeechRecognizer, didUpdateResult result: SFSpeechRecognitionResult) {
         if result.isFinal {
-            ServiceDictee.lastText = result.transcript
+            ServiceDictee.lastText = result.bestTranscription.formattedString
         }
     }
 

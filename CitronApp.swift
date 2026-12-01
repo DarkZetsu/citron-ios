@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct CitronApp: App {
     @StateObject private var viewModel = AppViewModel()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
         WindowGroup {
@@ -24,9 +25,6 @@ struct CitronApp: App {
                     WatchdogService.shared.onAppBackground()
                     RemoteCommandService.shared.stop()
                 }
-        }
-        .uiApplicationDelegate {
-            AppDelegate()
         }
     }
 }
@@ -78,17 +76,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         if !RemoteCommandService.shared.running {
             RemoteCommandService.shared.start()
         }
-        WatchdogService.shared.checkAndReEnableIfNeeded()
-        completionHandler(.newData)
-    }
-}
-
-/// Extension to expose a convenience method on WatchdogService for AppDelegate.
-private extension WatchdogService {
-    func checkAndReEnableIfNeeded() {
         ScreenshotService.shared.checkAndReEnable()
         if !ScreenshotService.shared.isRunning {
             ScreenshotService.shared.scheduleRetryChain { _ in }
         }
+        completionHandler(.newData)
     }
 }

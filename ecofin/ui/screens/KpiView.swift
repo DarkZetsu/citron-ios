@@ -11,7 +11,7 @@ struct KpiView: View {
             if isLoading {
                 ProgressView("Chargement des indicateurs…")
             } else if kpis.isEmpty {
-                ContentUnavailableView(title: "Aucun KPI", description: "Aucun indicateur de performance disponible.")
+                ContentUnavailableView(Text("Aucun KPI"), description: Text("Aucun indicateur de performance disponible."))
             } else {
                 List {
                     ForEach(kpis) { kpi in

@@ -28,7 +28,8 @@ jobs:
           echo "=== Available simulators ==="
           xcrun simctl list devices available | head -40
 
-          # Build and capture ALL output to a log file
+          # Build and capture ALL output to a log file (pipefail ensures exit code is preserved)
+          set -o pipefail
           xcodebuild \
             -project Citron.xcodeproj \
             -scheme Citron \
