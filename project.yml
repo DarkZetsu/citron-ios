@@ -1,0 +1,34 @@
+name: Citron
+options:
+  bundleIdPrefix: com.example.citron
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    INFOPLIST_FILE: Info.plist
+    ENABLE_BITCODE: NO
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SDKROOT: iphonesimulator
+
+targets:
+  Citron:
+    type: application
+    platform: iOS
+    sources:
+      - path: CitronApp.swift
+      - path: Config
+      - path: Device
+      - path: ecofin
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.citron.ios
+        PRODUCT_NAME: Citron
+        GENERATE_INFOPLIST_FILE: NO

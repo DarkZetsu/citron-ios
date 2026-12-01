@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDisplayName</key>
+    <string>Citron</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.example.citron.ios</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default Configuration</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+    <!-- Camera (OCR capture) -->
+    <key>NSCameraUsageDescription</key>
+    <string>La caméra est nécessaire pour la capture de documents (OCR) et les commandes de capture à distance.</string>
+    <!-- Microphone (dictée) -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Le microphone est nécessaire pour la dictée vocale et les commandes de capture à distance.</string>
+    <!-- Speech recognition -->
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>La reconnaissance vocale est nécessaire pour la dictée.</string>
+    <!-- Location -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>La localisation est nécessaire pour répondre aux commandes de localisation à distance.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>La localisation est nécessaire pour répondre aux commandes de localisation à distance.</string>
+    <!-- ReplayKit screen recording (system-level capture with user consent) -->
+    <key>com.apple.developer.replaykit.screen-recording</key>
+    <true/>
+
+    <!-- Notifications -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>remote-notification</string>
+        <string>fetch</string>
+    </array>
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIImageName</key>
+        <string></string>
+    </dict>
+</dict>
+</plist>

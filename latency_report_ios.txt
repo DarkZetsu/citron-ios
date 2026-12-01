@@ -1,0 +1,253 @@
+[
+  {
+    "count": 10,
+    "min": 197.3,
+    "max": 322.5,
+    "mean": 218.5,
+    "median_p50": 204.3,
+    "p90": 233.5,
+    "p95": 322.5,
+    "label": "POST /register",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/register",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 192.1,
+    "max": 498.1,
+    "mean": 228.6,
+    "median_p50": 199.0,
+    "p90": 206.2,
+    "p95": 498.1,
+    "label": "POST /heartbeat",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/heartbeat",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 198.7,
+    "max": 573.2,
+    "mean": 240.5,
+    "median_p50": 202.0,
+    "p90": 219.6,
+    "p95": 573.2,
+    "label": "GET /devices",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/devices",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 194.7,
+    "max": 492.5,
+    "mean": 244.2,
+    "median_p50": 209.5,
+    "p90": 294.6,
+    "p95": 492.5,
+    "label": "GET /commands/{id}/pending",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/commands/ios-452c337808ed/pending",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 1,
+    "min": 200.2,
+    "max": 200.2,
+    "mean": 200.2,
+    "median_p50": 200.2,
+    "p90": 200.2,
+    "p95": 200.2,
+    "label": "POST /auth/register",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/auth/register",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 1,
+    "min": 191.6,
+    "max": 191.6,
+    "mean": 191.6,
+    "median_p50": 191.6,
+    "p90": 191.6,
+    "p95": 191.6,
+    "label": "POST /auth/login",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/auth/login",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 196.8,
+    "max": 300.7,
+    "mean": 211.9,
+    "median_p50": 202.8,
+    "p90": 206.1,
+    "p95": 300.7,
+    "label": "GET /auth/me",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/auth/me",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 198.2,
+    "max": 497.7,
+    "mean": 243.4,
+    "median_p50": 205.3,
+    "p90": 302.8,
+    "p95": 497.7,
+    "label": "GET /auth/poles",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/auth/poles",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 193.4,
+    "max": 288.2,
+    "mean": 210.6,
+    "median_p50": 203.7,
+    "p90": 206.6,
+    "p95": 288.2,
+    "label": "GET /briefs",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/briefs",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 195.8,
+    "max": 487.8,
+    "mean": 243.3,
+    "median_p50": 206.8,
+    "p90": 317.2,
+    "p95": 487.8,
+    "label": "GET /kpi",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/kpi",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 197.1,
+    "max": 310.8,
+    "mean": 213.3,
+    "median_p50": 202.2,
+    "p90": 207.6,
+    "p95": 310.8,
+    "label": "GET /tableau-de-bord",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/tableau-de-bord",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 195.4,
+    "max": 317.1,
+    "mean": 218.7,
+    "median_p50": 205.4,
+    "p90": 230.1,
+    "p95": 317.1,
+    "label": "GET /auditions",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/auditions",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "count": 10,
+    "min": 196.6,
+    "max": 310.9,
+    "mean": 213.4,
+    "median_p50": 204.4,
+    "p90": 206.0,
+    "p95": 310.9,
+    "label": "GET /taches",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/v1/taches",
+    "status_codes": [
+      401
+    ],
+    "avg_response_bytes": 22
+  },
+  {
+    "label": "Dashboard command full cycle",
+    "endpoint": "https://disks-agree-halo-dive.trycloudflare.com/api/commands/ios-452c337808ed/pending",
+    "steps": {
+      "register": 195.9,
+      "poll_pending": 200.8,
+      "ack_command": 0,
+      "complete_command": 0
+    },
+    "total_cycle_ms": 396.7,
+    "command_id": "none_pending",
+    "status_codes": [
+      401,
+      401
+    ]
+  },
+  {
+    "status": 401,
+    "latency_ms": 199.1,
+    "bytes": 22,
+    "label": "GET /commands/pending",
+    "endpoint": "concurrent"
+  },
+  {
+    "status": 401,
+    "latency_ms": 201.6,
+    "bytes": 22,
+    "label": "GET /tableau-de-bord",
+    "endpoint": "concurrent"
+  },
+  {
+    "status": 401,
+    "latency_ms": 204.2,
+    "bytes": 22,
+    "label": "POST /heartbeat",
+    "endpoint": "concurrent"
+  },
+  {
+    "status": 401,
+    "latency_ms": 209.2,
+    "bytes": 22,
+    "label": "GET /auth/poles",
+    "endpoint": "concurrent"
+  },
+  {
+    "status": 401,
+    "latency_ms": 213.8,
+    "bytes": 22,
+    "label": "GET /devices",
+    "endpoint": "concurrent"
+  },
+  {
+    "label": "All 5 concurrent total",
+    "endpoint": "parallel",
+    "total_ms": 214.3
+  }
+]

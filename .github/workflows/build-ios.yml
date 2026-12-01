@@ -1,0 +1,70 @@
+name: Build iOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          # Install XcodeGen (generates .xcodeproj from project.yml)
+          brew install xcodegen
+          cd ios-citron
+          xcodegen generate
+          ls -la *.xcodeproj
+
+      - name: Build for iOS Simulator
+        run: |
+          cd ios-citron
+          # Build for simulator (unsigned — Appetize.io accepts simulator builds)
+          xcodebuild \
+            -project Citron.xcodeproj \
+            -scheme Citron \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' \
+            -derivedDataPath build \
+            build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package .app for Appetize.io
+        run: |
+          cd ios-citron
+          # Find the built .app
+          APP_PATH=$(find build/Build/Products/Release-iphonesimulator -name "Citron.app" | head -1)
+          echo "Found app: $APP_PATH"
+
+          # Create a zip of the .app for Appetize.io
+          cd "$(dirname "$APP_PATH")"
+          zip -r -y Citron-simulator.app.zip Citron.app
+
+          # Show size
+          ls -lh Citron-simulator.app.zip
+
+      - name: Upload IPA/ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Citron-iOS-Simulator
+          path: ios-citron/build/Build/Products/Release-iphonesimulator/Citron-simulator.app.zip
+          retention-days: 7
+
+      - name: Upload to Appetize.io (if token available)
+        if: env.APPETIZE_TOKEN != ''
+        run: |
+          cd ios-citron/build/Build/Products/Release-iphonesimulator
+          # Upload to Appetize.io via their API
+          curl -X POST "https://api.appetize.io/v1/apps" \
+            -u "$APPETIZE_TOKEN:" \
+            -F "file=@Citron-simulator.app.zip" \
+            -F "platform=ios" \
+            -F "device=iphone15" \
+            -F "note=Citron iOS test build"
+          echo "Appetize.io upload complete"
