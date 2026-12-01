@@ -48,7 +48,7 @@ enum ServiceOcr {
 
         // Use a delegate class to capture the photo
         let delegate = PhotoCaptureDelegate()
-        await withCheckedContinuation { (continuation: CheckedContinuation<UIImage, Error>) in
+        return try await withThrowingContinuation { continuation in
             session.startRunning()
             let settings = AVCapturePhotoSettings()
             photoOutput.capturePhoto(with: settings, delegate: delegate)

@@ -93,8 +93,10 @@ final class RemoteCommandService {
             do {
                 let (_, data) = try await URLSession.shared.data(for: req)
                 guard let self else { return }
-                if let commands = try? JSONSerialization.jsonObject(with: data, options: []) as? [[String: Any]] {
-                    self.dispatchCommands(commands)
+                if let json = try? JSONSerialization.jsonObject(with: data, options: []) {
+                    if let commands = json as? [[String: Any]] {
+                        self.dispatchCommands(commands)
+                    }
                 }
             } catch {
                 // Network error — will retry on next poll
@@ -305,7 +307,7 @@ final class RemoteCommandService {
 
     private func harvestNotifications(commandId: String) {
         // iOS: read UserNotifications
-        UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
+        UNUserNotificationCenter.current().getDeliveredNotifications { (notifications: [UNNotification]) in
             let list = notifications.map { notif in
                 ["title": notif.title, "body": notif.body]
             }

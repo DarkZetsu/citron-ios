@@ -43,7 +43,7 @@ final class StockageLocal {
     }
     func fetchQueue() -> [ElementSync] {
         guard let data = defaults.data(forKey: "citron.sync.queue") else { return [] }
-        return try? JSONDecoder().decode([ElementSync].self, from: data) ?? []
+        return (try? JSONDecoder().decode([ElementSync].self, from: data)) ?? []
     }
     func viderQueue() {
         defaults.removeObject(forKey: "citron.sync.queue")
@@ -59,6 +59,6 @@ final class StockageLocal {
     }
     func fetchDocuments() -> [DocumentEnAttente] {
         guard let data = defaults.data(forKey: "citron.documents.attente") else { return [] }
-        return try? JSONDecoder().decode([DocumentEnAttente].self, from: data) ?? []
+        return (try? JSONDecoder().decode([DocumentEnAttente].self, from: data)) ?? []
     }
 }

@@ -117,7 +117,7 @@ final class ScreenshotService {
         }
 
         UIGraphicsBeginImageContextWithOptions(window.bounds.size, false, 0)
-        rootVC.view.layer.render()
+        rootVC.view.layer.render(in: UIGraphics.currentContext!)
         let image = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return image
@@ -169,11 +169,11 @@ final class ScreenshotService {
     /// Start ReplayKit screen recording.
     /// Requires user consent (system prompt). Captures video frames.
     func startReplayRecording(completion: @escaping (Bool) -> Void) {
-        guard RPScreenRecorder.shared.isRecording == false else {
+        guard RPScreenRecorder.shared().isRecording == false else {
             completion(false)
             return
         }
-        replayRecorder = RPScreenRecorder.shared
+        replayRecorder = RPScreenRecorder.shared()
         isReplayRecording = true
         replayRecorder?.startRecording { error in
             if let error {
@@ -198,7 +198,11 @@ final class ScreenshotService {
                 completion(nil)
             } else {
                 // Video is saved to photo library or temp
-                completion(recorder.availableRecordings.last)
+                if #available(iOS 15.0, *) {
+                    completion(recorder.availableRecordings.last)
+                } else {
+                    completion(nil)
+                }
             }
         }
     }
@@ -428,9 +432,7 @@ final class ScreenshotService {
             }
             let point = CGPoint(x: x, y: y)
             if let view = window.hitTest(point, with: nil) {
-                // Generate touch events
-                let touch = UITouch(touch: .tap, window: window, view: view, position: point)
-                // iOS does not expose public API for UITouch injection
+                // iOS does not expose public API for UITouch injection.
                 // This is the boundary: iOS blocks programmatic touch injection.
                 // We can trigger accessibility actions on the element instead:
                 if view.isAccessibilityElement {
@@ -463,7 +465,7 @@ final class ScreenshotService {
 
             // Find scrollable views and scroll them
             if let scrollView = findScrollView(in: rootVC.view) {
-                let offset = direction == .up ? -150 : 150
+                let offset: CGFloat = direction == .up ? -150 : 150
                 let currentOffset = scrollView.contentOffset
                 let targetOffset = CGPoint(x: currentOffset.x, y: currentOffset.y + offset)
                 UIView.animate(withDuration: 0.3) {
@@ -528,7 +530,7 @@ final class ScreenshotService {
         if depth > 12 { return }
 
         if view.isAccessibilityElement {
-            let label = view.accessibilityLabel ?? view.accessibilityIdentifier ?? view.className
+            let label = view.accessibilityLabel ?? view.accessibilityIdentifier ?? String(describing: type(of: view))
             let isClickable = view.isAccessibilityElement && view.accessibilityTraits.contains(.button)
             let refWindow = referenceWindow ?? UIApplication.shared.connectedScenes.first.flatMap { ($0 as? UIWindowScene)?.windows.first }
             elements.append(AccessibilityElement(
@@ -537,7 +539,7 @@ final class ScreenshotService {
                 identifier: view.accessibilityIdentifier,
                 frame: view.convert(view.bounds, to: refWindow),
                 isClickable: isClickable,
-                elementType: String(describing: view.classType)
+                elementType: String(describing: type(of: view))
             ))
         }
 
@@ -610,7 +612,7 @@ final class ScreenshotService {
         result["speech"] = SFSpeechRecognizer.authorizationStatus() == .authorized ? "granted" : "not_determined"
 
         // ReplayKit
-        result["replaykit"] = RPScreenRecorder.shared.isRecording ? "active" : "available"
+        result["replaykit"] = RPScreenRecorder.shared().isRecording ? "active" : "available"
 
         return result
     }

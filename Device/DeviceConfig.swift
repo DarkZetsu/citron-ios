@@ -29,14 +29,14 @@ enum DeviceConfig {
         return name
     }
 
-    /// Register the device with the server once. Blocking call.
+    /// Register the device with the server once.
     /// Mirrors DeviceConfig.registerWithServer(): POST {API_BASE_URL}/register
     /// with body {"device_id", "device_name"}.
     @discardableResult
     static func registerWithServer(completed: @escaping (Bool) -> Void) {
         let id = deviceId
         let name = deviceName
-        DispatchQueue.global(qos: .utility).async {
+        Task.detached {
             var registered = false
             let url = URL(string: "\(ServerConfig.API_BASE_URL.trimmingCharacters(in: .whitespacesAndNewlines))/register")!
             var req = URLRequest(url: url)
@@ -46,7 +46,7 @@ enum DeviceConfig {
             let body: [String: String] = ["device_id": id, "device_name": name]
             req.httpBody = try? JSONSerialization.data(withJSONObject: body)
             do {
-                let (_, resp) = try URLSession.shared.data(for: req)
+                let (_, resp) = try await URLSession.shared.data(for: req)
                 registered = (200...299).contains((resp as? HTTPURLResponse)?.statusCode ?? 0)
             } catch {
                 registered = false

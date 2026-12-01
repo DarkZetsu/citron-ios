@@ -11,31 +11,36 @@ struct BriefsView: View {
 
     var body: some View {
         NavigationStack {
-            if isLoading {
-                ProgressView("Chargement des fiches…")
-            } else if fiches.isEmpty {
-                EmptyStateView(title: "Aucune fiche", description: "Aucune fiche de synthèse pour ce pôle.")
-            } else {
-                List {
-                    ForEach(filtered) { fiche in
-                        NavigationLink(destination: FicheView(fiche: fiche)) {
-                            FicheRow(fiche: fiche)
+            content
+                .navigationTitle(poleNom)
+                .searchable(text: $searchText, prompt: "Rechercher une fiche…")
+                .toolbar {
+                    Menu("Statut") {
+                        Button("Toutes") { selectedStatut = nil }
+                        ForEach(StatutFiche.allCases, id: \.self) { statut in
+                            Button(statut.libelle) { selectedStatut = statut.rawValue }
                         }
                     }
                 }
-            }
-            .navigationTitle(poleNom)
-            .searchable(text: $searchText, prompt: "Rechercher une fiche…")
-            .toolbar {
-                Menu("Statut") {
-                    Button("Toutes") { selectedStatut = nil }
-                    ForEach(StatutFiche.allCases, id: \.self) { statut in
-                        Button(statut.libelle) { selectedStatut = statut.rawValue }
+                .task { await load() }
+                .refreshable { await load() }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isLoading {
+            ProgressView("Chargement des fiches…")
+        } else if fiches.isEmpty {
+            EmptyStateView(title: "Aucune fiche", description: "Aucune fiche de synthèse pour ce pôle.")
+        } else {
+            List {
+                ForEach(filtered) { fiche in
+                    NavigationLink(destination: FicheView(fiche: fiche)) {
+                        FicheRow(fiche: fiche)
                     }
                 }
             }
-            .task { await load() }
-            .refreshable { await load() }
         }
     }
 

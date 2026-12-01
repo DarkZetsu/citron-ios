@@ -8,61 +8,66 @@ struct AuditionsView: View {
 
     var body: some View {
         NavigationStack {
-            if isLoading {
-                ProgressView("Chargement des auditions…")
-            } else if auditions.isEmpty {
-                EmptyStateView(title: "Aucune audition", description: "Aucune audition prévue.")
-            } else {
-                List {
-                    ForEach(auditions, id: \.id) { audition in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Text(audition.titre)
-                                    .font(.headline)
-                                Spacer()
-                                badge(audition.statut)
-                            }
-                            HStack {
-                                Image(systemName: "person.2")
-                                Text(audition.invite)
-                                Spacer()
-                            }
-                            .font(.subheadline)
+            content
+                .navigationTitle("Auditions")
+                .toolbar {
+                    Toggle("À venir", isOn: $aVenir)
+                        .onChange(of: aVenir) { _, _ in Task { await load() } }
+                }
+                .task { await load() }
+                .refreshable { await load() }
+        }
+    }
 
-                            if let fonction = audition.fonction_invite, !fonction.isEmpty {
-                                Text(fonction)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            if let institution = audition.institution, !institution.isEmpty {
-                                Text(institution)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            HStack {
-                                Image(systemName: "calendar")
-                                Text(audition.date_audition)
-                                Spacer()
-                                Text("\(audition.duree_minutes) min")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            if let pole = audition.pole_nom, !pole.isEmpty {
-                                Text("Pôle : \(pole)")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+    @ViewBuilder
+    private var content: some View {
+        if isLoading {
+            ProgressView("Chargement des auditions…")
+        } else if auditions.isEmpty {
+            EmptyStateView(title: "Aucune audition", description: "Aucune audition prévue.")
+        } else {
+            List {
+                ForEach(auditions, id: \.id) { audition in
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(audition.titre)
+                                .font(.headline)
+                            Spacer()
+                            badge(audition.statut)
+                        }
+                        HStack {
+                            Image(systemName: "person.2")
+                            Text(audition.invite)
+                            Spacer()
+                        }
+                        .font(.subheadline)
+
+                        if let fonction = audition.fonction_invite, !fonction.isEmpty {
+                            Text(fonction)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        if let institution = audition.institution, !institution.isEmpty {
+                            Text(institution)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        HStack {
+                            Image(systemName: "calendar")
+                            Text(audition.date_audition)
+                            Spacer()
+                            Text("\(audition.duree_minutes) min")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        if let pole = audition.pole_nom, !pole.isEmpty {
+                            Text("Pôle : \(pole)")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
                     }
                 }
             }
-            .navigationTitle("Auditions")
-            .toolbar {
-                Toggle("À venir", isOn: $aVenir)
-                    .onChange(of: aVenir) { _, _ in Task { await load() } }
-            }
-            .task { await load() }
-            .refreshable { await load() }
         }
     }
 
