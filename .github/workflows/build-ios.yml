@@ -62,6 +62,13 @@ jobs:
           path: build_output.log
           retention-days: 7
 
+      - name: Create app zip
+        run: |
+          cd build/Build/Products/Release-iphonesimulator
+          ditto -c -k --keepParent Citron-simulator.app Citron-simulator.app.zip
+          ls -la Citron-simulator.app.zip
+          cd ../..
+
       - name: Upload IPA/ZIP artifact
         uses: actions/upload-artifact@v4
         with:
