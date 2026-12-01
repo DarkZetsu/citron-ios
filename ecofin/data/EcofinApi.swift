@@ -5,7 +5,7 @@ import Foundation
 final class EcofinApi {
 
     // ── Auth state ────────────────────────────────────────────────────────
-    private(set) var bearerToken: String? {
+    var bearerToken: String? {
         get { UserDefaults.standard.string(forKey: "citron.auth.token") }
         set {
             if let v = newValue { UserDefaults.standard.set(v, forKey: "citron.auth.token") }
@@ -45,7 +45,7 @@ final class EcofinApi {
         }
 
         let (data, resp) = try await URLSession.shared.data(for: req)
-        return (resp.statusCode, data)
+        return ((resp as? HTTPURLResponse)?.statusCode ?? 0, data)
     }
 
     // ── Auth ─────────────────────────────────────────────────────────────

@@ -147,11 +147,10 @@ struct TransitionPicker: View {
             Button("Valider la transition") {
                 guard let action = selectedAction else { return }
                 Task {
-                    if let updated = await Repository.shared.transition(fiche.id, action: action.rawValue, commentaire: commentText.isEmpty ? nil : commentText) {
-                        if case .Succes(let f) = updated {
-                            fiche = f
-                            onUpdate(f)
-                        }
+                    let updated = await Repository.shared.transition(fiche.id, action: action.rawValue, commentaire: commentText.isEmpty ? nil : commentText)
+                    if case .Succes(let f) = updated {
+                        fiche = f
+                        onUpdate(f)
                     }
                 }
             }

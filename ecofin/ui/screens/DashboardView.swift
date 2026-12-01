@@ -90,7 +90,7 @@ struct DashboardView: View {
                     .padding()
                 }
             } else {
-                ContentUnavailableView(Text("Aucune donnée"), description: Text("Le tableau de bord est indisponible."))
+                EmptyStateView(title: "Aucune donnée", description: "Le tableau de bord est indisponible.")
             }
             .navigationTitle("Tableau de bord")
             .task { await load() }

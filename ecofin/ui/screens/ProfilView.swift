@@ -37,7 +37,7 @@ struct ProfilView: View {
                 }
                 .navigationTitle("Profil")
             } else {
-                ContentUnavailableView(Text("Non connecté"), description: Text("Vous n'êtes pas connecté."))
+                EmptyStateView(title: "Non connecté", description: "Vous n'êtes pas connecté.")
             }
         }
     }

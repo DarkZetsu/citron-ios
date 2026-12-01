@@ -11,7 +11,7 @@ struct AuditionsView: View {
             if isLoading {
                 ProgressView("Chargement des auditions…")
             } else if auditions.isEmpty {
-                ContentUnavailableView(Text("Aucune audition"), description: Text("Aucune audition prévue."))
+                EmptyStateView(title: "Aucune audition", description: "Aucune audition prévue.")
             } else {
                 List {
                     ForEach(auditions, id: \.id) { audition in

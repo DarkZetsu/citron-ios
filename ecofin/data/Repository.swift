@@ -8,7 +8,8 @@ enum Resultat<T> {
 
     var value: T? {
         switch self {
-        case .Succes(let v), .HorsLigne(let v): return v
+        case .Succes(let v): return v
+        case .HorsLigne(let v): return v
         case .Erreur: return nil
         }
     }

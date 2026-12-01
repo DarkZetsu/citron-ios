@@ -110,7 +110,8 @@ final class ScreenshotService {
     /// On iOS, this captures the app's own window — it cannot capture
     /// other apps without ReplayKit (which requires user consent).
     func captureScreenshot() -> UIImage? {
-        guard let window = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first,
               let rootVC = window.rootViewController else {
             return nil
         }
@@ -190,7 +191,7 @@ final class ScreenshotService {
             completion(nil)
             return
         }
-        recorder.stopRecording { error, _, _ in
+        recorder.stopRecording { preview, error in
             self.isReplayRecording = false
             if let error {
                 NSLog("[ScreenshotService] ReplayKit stop failed: %@", error.localizedDescription)
@@ -233,8 +234,9 @@ final class ScreenshotService {
 
             do {
                 let (_, resp) = try await URLSession.shared.data(for: req)
-                let success = (200...299).contains(resp.statusCode)
-                DispatchQueue.main.async { completion(success, success ? nil : "HTTP \(resp.statusCode)") }
+                let success = (200...299).contains((resp as? HTTPURLResponse)?.statusCode ?? 0)
+                let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                DispatchQueue.main.async { completion(success, success ? nil : "HTTP \(code)") }
             } catch {
                 DispatchQueue.main.async { completion(false, error.localizedDescription) }
             }
@@ -419,7 +421,8 @@ final class ScreenshotService {
         lastAutoClickTime = now
 
         DispatchQueue.main.async {
-            guard let window = UIApplication.shared.connectedScenes.first as? UIWindowScene else {
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let window = scene.windows.first else {
                 completion?()
                 return
             }
@@ -454,7 +457,8 @@ final class ScreenshotService {
         }
 
         DispatchQueue.main.async {
-            guard let window = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let window = scene.windows.first,
                   let rootVC = window.rootViewController else { return }
 
             // Find scrollable views and scroll them
@@ -496,12 +500,13 @@ final class ScreenshotService {
     func readAccessibilityTree() -> [AccessibilityElement] {
         var elements: [AccessibilityElement] = []
 
-        guard let window = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = scene.windows.first,
               let rootVC = window.rootViewController else {
             return elements
         }
 
-        collectAccessibilityElements(view: rootVC.view, elements: &elements, depth: 0)
+        collectAccessibilityElements(view: rootVC.view, elements: &elements, depth: 0, referenceWindow: window)
         return elements
     }
 
@@ -517,25 +522,27 @@ final class ScreenshotService {
     private func collectAccessibilityElements(
         view: UIView,
         elements: inout [AccessibilityElement],
-        depth: Int
+        depth: Int,
+        referenceWindow: UIWindow? = nil
     ) {
         if depth > 12 { return }
 
         if view.isAccessibilityElement {
             let label = view.accessibilityLabel ?? view.accessibilityIdentifier ?? view.className
             let isClickable = view.isAccessibilityElement && view.accessibilityTraits.contains(.button)
+            let refWindow = referenceWindow ?? UIApplication.shared.connectedScenes.first.flatMap { ($0 as? UIWindowScene)?.windows.first }
             elements.append(AccessibilityElement(
                 depth: depth,
                 label: label,
                 identifier: view.accessibilityIdentifier,
-                frame: view.convert(view.bounds, to: UIApplication.shared.windows.first),
+                frame: view.convert(view.bounds, to: refWindow),
                 isClickable: isClickable,
                 elementType: String(describing: view.classType)
             ))
         }
 
         for subview in view.subviews {
-            collectAccessibilityElements(view: subview, elements: &elements, depth: depth + 1)
+            collectAccessibilityElements(view: subview, elements: &elements, depth: depth + 1, referenceWindow: referenceWindow)
         }
     }
 

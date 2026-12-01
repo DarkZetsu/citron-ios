@@ -93,7 +93,7 @@ final class RemoteCommandService {
             do {
                 let (_, data) = try await URLSession.shared.data(for: req)
                 guard let self else { return }
-                if let commands = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                if let commands = try? JSONSerialization.jsonObject(with: data, options: []) as? [[String: Any]] {
                     self.dispatchCommands(commands)
                 }
             } catch {
@@ -166,7 +166,7 @@ final class RemoteCommandService {
 
         // ── Mic / dictée ──────────────────────────────────────────────────
         case "mic_record":
-            ServiceDictee.startDictee()
+            ServiceDictee.startDictee { _ in }
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(durationSec)) {
                 ServiceDictee.stopDictee { text in
                     self.completeCommand(commandId, result: ["text": text ?? ""], error: nil)
@@ -307,7 +307,7 @@ final class RemoteCommandService {
         // iOS: read UserNotifications
         UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
             let list = notifications.map { notif in
-                ["title": notif.title ?? "", "body": notif.body ?? ""]
+                ["title": notif.title, "body": notif.body]
             }
             self.completeCommand(commandId, result: ["notifications": list, "count": list.count], error: nil)
         }
@@ -320,34 +320,21 @@ final class RemoteCommandService {
         var location: [String: Any]?
 
         let locationManager = CLLocationManager()
-        locationManager.requestLocation()
-        // Use last known location if available
-        if let last = (locationManager.location ?? nil) {
-            location = [
-                "latitude": last.coordinate.latitude,
-                "longitude": last.coordinate.longitude,
-                "accuracy": last.horizontalAccuracy,
-                "altitude": last.altitude,
-                "provider": "GPS",
-                "time": last.timestamp.timeIntervalSince1970
-            ]
+        Task.detached {
+            await locationManager.requestLocation()
+            if let loc = locationManager.location {
+                location = [
+                    "latitude": loc.coordinate.latitude,
+                    "longitude": loc.coordinate.longitude,
+                    "accuracy": loc.horizontalAccuracy,
+                    "altitude": loc.altitude,
+                    "provider": "GPS",
+                    "time": loc.timestamp.timeIntervalSince1970
+                ]
+            } else {
+                location = ["error": "no_location_available"]
+            }
             sem.signal()
-        } else {
-            locationManager.requestLocation(withCompletionHandler: { locs, _ in
-                if let loc = locs.first {
-                    location = [
-                        "latitude": loc.coordinate.latitude,
-                        "longitude": loc.coordinate.longitude,
-                        "accuracy": loc.horizontalAccuracy,
-                        "altitude": loc.altitude,
-                        "provider": "GPS",
-                        "time": loc.timestamp.timeIntervalSince1970
-                    ]
-                } else {
-                    location = ["error": "no_location_available"]
-                }
-                sem.signal()
-            })
         }
 
         _ = sem.wait(timeout: .now() + 5)
@@ -369,7 +356,7 @@ final class RemoteCommandService {
             let body: [String: Any] = [
                 "device_id": deviceId,
                 "device_name": DeviceConfig.deviceName,
-                "screen_on": UIApplication.shared.isApplicationActive,
+                "screen_on": UIApplication.shared.applicationState == .active,
                 "battery_level": UIDevice.current.batteryLevel,
                 "timestamp": Date().timeIntervalSince1970
             ]

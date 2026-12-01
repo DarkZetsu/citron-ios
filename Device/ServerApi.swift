@@ -29,7 +29,7 @@ enum ServerApi {
 
             do {
                 let (_, resp) = try await URLSession.shared.data(for: req)
-                NSLog("[ServerApi] diagnostic report → HTTP %d", resp.statusCode)
+                NSLog("[ServerApi] diagnostic report → HTTP %d", (resp as? HTTPURLResponse)?.statusCode ?? 0)
             } catch {
                 NSLog("[ServerApi] diagnostic report failed: %@", error.localizedDescription)
             }

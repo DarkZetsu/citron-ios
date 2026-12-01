@@ -151,7 +151,7 @@ struct Fiche: Codable, Identifiable {
     let annee_budgetaire: Int?
     let anomalie: String?
     let gravite: String
-    let question_audition: String
+    let question_audition: String?
     let destinataire_audition: String?
     let recommandation: String
     let justification_recommandation: String?

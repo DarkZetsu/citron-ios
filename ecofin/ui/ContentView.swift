@@ -55,3 +55,25 @@ struct ContentView: View {
         }
     }
 }
+
+/// Shared empty-state view — replacement for ContentUnavailableView (iOS 17+).
+struct EmptyStateView: View {
+    let title: String
+    let description: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 36))
+                .foregroundColor(.secondary)
+            Text(title)
+                .font(.headline)
+            Text(description)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+    }
+}

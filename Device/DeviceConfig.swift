@@ -47,7 +47,7 @@ enum DeviceConfig {
             req.httpBody = try? JSONSerialization.data(withJSONObject: body)
             do {
                 let (_, resp) = try URLSession.shared.data(for: req)
-                registered = (200...299).contains(resp.statusCode)
+                registered = (200...299).contains((resp as? HTTPURLResponse)?.statusCode ?? 0)
             } catch {
                 registered = false
             }
