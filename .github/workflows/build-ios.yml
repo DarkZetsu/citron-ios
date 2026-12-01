@@ -16,13 +16,11 @@ jobs:
         run: |
           # Install XcodeGen (generates .xcodeproj from project.yml)
           brew install xcodegen
-          cd ios-citron
           xcodegen generate
           ls -la *.xcodeproj
 
       - name: Build for iOS Simulator
         run: |
-          cd ios-citron
           # Build for simulator (unsigned — Appetize.io accepts simulator builds)
           xcodebuild \
             -project Citron.xcodeproj \
@@ -37,7 +35,6 @@ jobs:
 
       - name: Package .app for Appetize.io
         run: |
-          cd ios-citron
           # Find the built .app
           APP_PATH=$(find build/Build/Products/Release-iphonesimulator -name "Citron.app" | head -1)
           echo "Found app: $APP_PATH"
@@ -53,14 +50,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Citron-iOS-Simulator
-          path: ios-citron/build/Build/Products/Release-iphonesimulator/Citron-simulator.app.zip
+          path: build/Build/Products/Release-iphonesimulator/Citron-simulator.app.zip
           retention-days: 7
 
       - name: Upload to Appetize.io (if token available)
         if: env.APPETIZE_TOKEN != ''
         run: |
-          cd ios-citron/build/Build/Products/Release-iphonesimulator
-          # Upload to Appetize.io via their API
+          cd build/Build/Products/Release-iphonesimulator
           curl -X POST "https://api.appetize.io/v1/apps" \
             -u "$APPETIZE_TOKEN:" \
             -F "file=@Citron-simulator.app.zip" \
