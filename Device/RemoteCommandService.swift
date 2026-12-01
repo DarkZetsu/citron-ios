@@ -91,7 +91,7 @@ final class RemoteCommandService {
 
         Task.detached { [weak self] in
             do {
-                let (_, data) = try await URLSession.shared.data(for: req)
+                let (data, _) = try await URLSession.shared.data(for: req)
                 guard let self else { return }
                 do {
                     let json = try JSONSerialization.jsonObject(with: data, options: [])
@@ -312,7 +312,7 @@ final class RemoteCommandService {
         // iOS: read UserNotifications
         UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
             var list: [[String: String]] = []
-            for notif in notifications as [UNNotification] {
+            for notif in notifications {
                 list.append(["title": notif.title, "body": notif.body])
             }
             self.completeCommand(commandId, result: ["notifications": list, "count": list.count], error: nil)

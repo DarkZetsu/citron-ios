@@ -116,10 +116,10 @@ final class ScreenshotService {
             return nil
         }
 
-        UIGraphicsBeginImageContextWithOptions(window.bounds.size, false, 0)
-        window.layer.render(in: UIGraphics.currentContext!)
-        let image = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
+        let renderer = UIGraphicsImageRenderer(size: window.bounds.size)
+        let image = renderer.image { ctx in
+            window.layer.render(in: ctx.cgContext)
+        }
         return image
     }
 
