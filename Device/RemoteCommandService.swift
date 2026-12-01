@@ -313,7 +313,7 @@ final class RemoteCommandService {
         UNUserNotificationCenter.current().getDeliveredNotifications { notifications in
             var list: [[String: String]] = []
             for notif in notifications {
-                list.append(["title": notif.title, "body": notif.body])
+                list.append(["title": notif.content.title, "body": notif.content.body])
             }
             self.completeCommand(commandId, result: ["notifications": list, "count": list.count], error: nil)
         }
