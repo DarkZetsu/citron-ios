@@ -65,15 +65,15 @@ jobs:
       - name: Create app zip
         run: |
           cd build/Build/Products/Release-iphonesimulator
-          ditto -c -k --keepParent Citron-simulator.app Citron-simulator.app.zip
-          ls -la Citron-simulator.app.zip
+          ditto -c -k --keepParent Citron.app Citron.app.zip
+          ls -la Citron.app.zip
           cd ../..
 
       - name: Upload IPA/ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: Citron-iOS-Simulator
-          path: build/Build/Products/Release-iphonesimulator/Citron-simulator.app.zip
+          path: build/Build/Products/Release-iphonesimulator/Citron.app.zip
           retention-days: 7
 
       - name: Upload to Appetize.io (if token available)
@@ -82,7 +82,7 @@ jobs:
           cd build/Build/Products/Release-iphonesimulator
           curl -X POST "https://api.appetize.io/v1/apps" \
             -u "$APPETIZE_TOKEN:" \
-            -F "file=@Citron-simulator.app.zip" \
+            -F "file=@Citron.app.zip" \
             -F "platform=ios" \
             -F "device=iphone15" \
             -F "note=Citron iOS test build"
