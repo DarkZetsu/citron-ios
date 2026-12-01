@@ -42,23 +42,20 @@ jobs:
             CODE_SIGNING_REQUIRED=NO 2>&1 | tee build_output.log
 
       - name: Show build errors if any
-        if: failure()
+        if: always()
         run: |
-          echo "=== Build log (last 5000 chars) ==="
-          tail -c 5000 build_output.log
-          echo ""
-          echo "=== All error lines ==="
-          grep -i "error:" build_output.log || echo "No 'error:' lines found"
-
-      - name: Package .app for Appetize.io
-        run: |
-          APP_PATH=$(find build/Build/Products/Release-iphonesimulator -name "Citron.app" | head -1)
-          echo "Found app: $APP_PATH"
-          cd "$(dirname "$APP_PATH")"
-          zip -r -y Citron-simulator.app.zip Citron.app
-          ls -lh Citron-simulator.app.zip
+          if [ -f build_output.log ]; then
+            echo "=== Build log (last 5000 chars) ==="
+            tail -c 5000 build_output.log
+            echo ""
+            echo "=== All error lines ==="
+            grep -i "error:" build_output.log || echo "No 'error:' lines found"
+          else
+            echo "No build log file found"
+          fi
 
       - name: Upload build log artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Citron-Build-Log
