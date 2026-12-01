@@ -117,7 +117,7 @@ final class ScreenshotService {
         }
 
         UIGraphicsBeginImageContextWithOptions(window.bounds.size, false, 0)
-        rootVC.view.layer.render(in: UIGraphics.currentContext!)
+        window.layer.render(in: UIGraphics.currentContext!)
         let image = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return image
@@ -198,11 +198,7 @@ final class ScreenshotService {
                 completion(nil)
             } else {
                 // Video is saved to photo library or temp
-                if #available(iOS 15.0, *) {
-                    completion(recorder.availableRecordings.last)
-                } else {
-                    completion(nil)
-                }
+                completion(nil)
             }
         }
     }
@@ -464,7 +460,7 @@ final class ScreenshotService {
                   let rootVC = window.rootViewController else { return }
 
             // Find scrollable views and scroll them
-            if let scrollView = findScrollView(in: rootVC.view) {
+            if let scrollView = self.findScrollView(in: rootVC.view) {
                 let offset: CGFloat = direction == .up ? -150 : 150
                 let currentOffset = scrollView.contentOffset
                 let targetOffset = CGPoint(x: currentOffset.x, y: currentOffset.y + offset)
